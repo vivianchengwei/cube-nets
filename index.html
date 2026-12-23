@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f6f6f1">
+<title>Cube Nets · Guide and Practice</title>
+<style>:root{
+  --bg:#f6f6f1;--tile:#fffefa;--paper:#ffffff;--ink:#182f33;--soft:#506569;--light:#e3e9e6;--line:#d4dfda;
+  --pair1:#98c5ff;--pair2:#ffcb80;--pair3:#8bddbf;--accent:#096552;--accent2:#064f42;--tint:#e0f3eb;
+  --warn:#ae3f2d;--warn-bg:#ffded5;--fold-edge:#26454c;
+  font-family:"Segoe UI Variable","Segoe UI","PingFang SC","Microsoft YaHei UI","Microsoft YaHei","Noto Sans SC",sans-serif;
+  color:var(--ink);background:var(--bg);font-size:16px;line-height:1.56;-webkit-text-size-adjust:100%;
+}
+*{box-sizing:border-box}
+body,h1,h2,h3,p{margin:0}
+body{min-width:300px}
+button,input{font:inherit;color:inherit;accent-color:var(--accent)}
+button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:disabled{cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid #4277db;outline-offset:4px;z-index:4}
+button,svg{-webkit-user-select:none;user-select:none}
+h1{font-size:clamp(26px,3vw,36px);letter-spacing:-.035em;line-height:1.25;font-weight:760}
+h2{font-size:clamp(21px,2.2vw,27px);letter-spacing:-.02em;line-height:1.35}
+h3{font-size:17px;line-height:1.45}
+p{line-height:1.75}
+h1+p,h3+p{margin-top:6px}
+.quiet,.heading p,footer{color:var(--soft);font-size:15px}
+.ico{width:19px;height:19px;flex:none}
+.row,.btn,header,.logo,.heading,.questionHead,.foldrow,.response,.pairkey,.pairkey span,.seal,.stepNo,.family h3,.judgment{display:flex;align-items:center}
+.row,.pairkey{gap:10px;flex-wrap:wrap}
+.shell{width:min(1120px,calc(100% - 76px));margin:auto}
+header{justify-content:space-between;padding:24px 0 18px;gap:8px}
+.logo{gap:11px;font-size:21px;font-weight:750;letter-spacing:-.02em;border:0;padding:0;background:none}
+.logo svg{width:38px;height:40px}
+.logo .brand{display:flex;flex-direction:column;align-items:start;line-height:1.3}
+.brand small{font-size:10px;letter-spacing:.14em;color:var(--soft);font-weight:650}
+.btn{display:inline-flex;justify-content:center;gap:8px;background:var(--paper);border:1px solid var(--line);padding:11px 18px;border-radius:13px;font-size:15px;line-height:1.35;font-weight:630;min-height:46px;transition:background .16s,border-color .16s,transform .16s}
+.btn.primary{background:var(--accent);color:white;border-color:var(--accent);padding-inline:21px}
+.btn.light{background:var(--tint);color:var(--accent2);border-color:transparent}
+.btn.full{width:100%;min-height:49px}
+.btn.plain{background:transparent;color:var(--accent2);border-color:#bdcfc7}
+.btn.bare{color:var(--accent);background:transparent;padding:3px 0;border:0;min-height:38px}
+#steps{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;padding:6px;background:#e9eeea;border-radius:18px}
+.step{background:none;color:var(--soft);border:none;padding:10px 4px;gap:9px;min-height:49px}
+.stepNo,.seal{justify-content:center;border-radius:50%;background:#d9e3dd;font-size:14px;font-weight:700;color:#3d5951;width:25px;height:25px;line-height:1}
+.step.passed .stepNo{background:var(--accent);color:white}
+.step[aria-current]{background:var(--paper);color:var(--accent2);box-shadow:0px 1px 3px #133e2511}
+.step[aria-current] .stepNo{color:#fff;background:var(--accent)}
+.heading,.questionHead{justify-content:space-between;gap:18px;margin:30px 0 24px}
+.overline{font-size:14px;letter-spacing:.04em;font-weight:650;line-height:1.5;color:var(--accent)}
+.overline+h1{margin-top:5px}
+.heading>.btn{flex:none}
+.families{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:22px 14px}
+.family0{grid-column:span 12}.family1{grid-column:span 6}
+.family2,.family3{grid-column:span 3}
+.family h3{gap:10px;margin-bottom:10px;font-size:17px;letter-spacing:.035em;font-variant-numeric:tabular-nums}
+.family h3 small{font-size:13px;letter-spacing:0;color:var(--soft);font-weight:500}
+.family h3:after{content:"";flex:1;border-bottom:1px solid var(--line)}
+.thumbs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px}
+.family1 .thumbs{grid-template-columns:repeat(3,minmax(0,1fr))}
+.family2 .thumbs,.family3 .thumbs{grid-template-columns:minmax(0,1fr)}
+.thumbnail,.option{position:relative;min-width:0;min-height:0}
+.thumbnail{width:100%;display:flex;align-items:center;justify-content:center;background:var(--paper);border:1px solid var(--line);height:clamp(144px,15.2vw,170px);border-radius:18px;padding:31px 12px 14px}
+.tiny{display:block;width:100%;height:100%;max-width:100%;overflow:visible}
+.thumbnail .tiny{max-width:158px;max-height:108px}
+.family3 .tiny{max-width:193px}
+.index,.thumbnail>.ico{position:absolute;top:10px;line-height:1.3;color:#5e7473;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
+.index{left:14px}.thumbnail>.ico{right:12px;width:16px;height:16px}
+footer{font-size:14px;padding:22px 0 32px}
+.progress{display:grid;gap:10px;justify-items:end;min-width:min(25vw,245px);font-size:15px;font-variant-numeric:tabular-nums}
+.track{display:flex;gap:4px;width:100%}
+.track span{flex:1;height:6px;background:#dbe4de;border-radius:4px}
+.track .current{background:#83b4a5}.track .complete{background:var(--accent)}
+.study,.exam,.results{background:var(--paper);border:1px solid var(--line);border-radius:24px;padding:clamp(18px,2.8vw,34px);margin-bottom:32px}
+.study{display:grid;grid-template-columns:1.48fr 1fr;align-items:stretch;gap:clamp(24px,4vw,54px)}
+.board{display:flex;align-items:center;justify-content:center;flex-direction:column;min-width:0;background-color:#f5f8f6;background-image:radial-gradient(#d6e2dc .9px,transparent 1px);background-size:18px 18px;background-position:center;border-radius:18px;padding:20px}
+aside{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:17px;padding:12px 6px 12px 0;min-width:0}
+aside h2+.quiet{margin-top:-8px}
+.pairkey{font-weight:650;gap:7px}
+.pairkey span{font-size:15px;font-weight:600;gap:6px;white-space:nowrap}
+.pairkey span:not(.quiet){padding:5px 9px 5px 6px;border:1px solid var(--light);border-radius:10px}
+.pairkey i{display:inline-grid;place-items:center;font-style:normal;font-size:11px;line-height:1;width:23px;height:23px;background:var(--key);border-radius:6px}
+.pairlist{display:grid;gap:8px;font-size:15px}
+.callout{border-radius:14px;padding:16px 18px;background:#eef6f1;line-height:1.7;color:#285348}
+.callout strong{font-weight:700;color:var(--accent2)}
+.callout p{font-size:15px;margin-top:4px}
+.err,.em{color:var(--warn)}.success{color:var(--accent2)}
+.em{padding:0 3px;border-bottom:3px solid #f4ad91}
+.vizwrap,.tapzone,.flatlarge{width:100%;min-width:0;position:relative}
+#paper{width:100%;height:clamp(250px,29vw,335px);display:block;overflow:visible}
+#paper.movable{cursor:grab;touch-action:none}#paper.movable:active{cursor:grabbing}
+.foldrow{gap:20px;margin-top:15px;padding:8px 12px 8px 8px;border-radius:14px;background:var(--paper);border:1px solid var(--light)}
+.foldrow .btn{flex-shrink:0;padding-inline:12px;min-width:106px}
+.foldslider{display:grid;gap:3px;flex:1;min-width:0}
+.foldslider span{display:flex;gap:6px;justify-content:space-between;font-size:13px;color:var(--soft);font-variant-numeric:tabular-nums}
+input[type=range]{margin:0;width:100%;height:21px;cursor:ew-resize}
+.tapzone{display:flex;align-items:center;justify-content:center;min-height:clamp(290px,32vw,402px)}
+.squaregrid{display:grid;grid-template-columns:repeat(var(--w),1fr);grid-template-rows:repeat(var(--h),1fr);width:min(100%,calc(94px * var(--w)),calc(338px * var(--w) / var(--h)));aspect-ratio:var(--w)/var(--h);margin:auto}
+.square{background:var(--tilefill);font-weight:650;border-radius:6px;position:relative;min-height:0;min-width:0;padding:0;font-size:clamp(20px,2.4vw,27px);border:1.1px solid var(--fold-edge);outline-offset:0}
+.square:disabled,.option:disabled{opacity:1;-webkit-text-fill-color:currentColor}
+.square small{position:absolute;right:9%;top:6%;font-size:12px}
+.square.anchor{border:3px solid var(--ink);box-shadow:inset 0 0 0 2.5px #ffffffbb}
+.square.solved{color:#213d3e}
+.square.missed{color:var(--warn);background:var(--warn-bg)}
+.square.traced{background:#fff0b9}
+.flatlarge{height:clamp(270px,31vw,353px);padding:18px}
+.options{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:27px}
+.options.trio{grid-template-columns:repeat(3,minmax(0,1fr))}
+.option{height:clamp(210px,23vw,280px);padding:48px 17px 36px;border-radius:18px;border-width:1.5px}
+.option .tiny{max-width:222px;max-height:183px}
+.opt{position:absolute;left:14px;top:12px;font-size:15px;background:#ecf1ee;border-radius:8px;width:30px;height:30px;display:grid;place-items:center}
+.judgment{position:absolute;bottom:10px;gap:4px;font-size:14px;height:20px;color:var(--soft)}
+.option.is-answer{border:2px solid var(--accent);background:#f3faf6}
+.option.is-answer .opt{background:var(--accent);color:white}
+.is-answer .judgment{color:var(--accent2)}
+.is-wrong .judgment{color:var(--warn)}
+.option.is-wrong{border-color:#ea9b90}
+.response,.exam .callout{margin-top:24px}
+.response{justify-content:space-between;gap:18px}
+.response .full{width:auto;flex:none}
+.results{margin-top:28px;display:flex;flex-direction:column;gap:18px;align-items:center;text-align:center;padding-block:44px}
+.results h2{font-size:20px}
+.results .row{justify-content:center}
+.seal{width:58px;height:58px;background:var(--tint);color:var(--accent)}
+.seal svg{width:34px;height:34px}
+#forPrint{display:none}
+@media(hover:hover){
+  .btn:not(:disabled):hover{background:#edf5ee;border-color:#85aa9f}
+  .btn.primary:hover{background:var(--accent2)}
+  .btn.light:hover{background:#d3ecdf}
+  .btn.bare:hover{background:transparent;text-decoration:underline}
+  .square:not(:disabled):hover{background:#d4eee1;border-color:var(--accent)}
+  .option:not(:disabled):hover,.thumbnail:hover{background:#fcfefb;transform:translateY(-3px);box-shadow:0 6px 15px #1138310d}
+}
+@media(max-width:940px){
+  .shell{width:calc(100% - 44px)}
+  .families,.thumbs{gap:16px 9px}
+  .thumbnail{padding-inline:8px;height:132px}
+  .study{grid-template-columns:1.25fr 1fr;gap:18px;padding:20px}
+  .board{padding:12px}
+  .options{gap:10px}
+  .step{font-size:14px}
+  .option{padding-inline:10px}
+  aside{gap:13px}
+}
+@media(max-width:790px){
+  .family1{grid-column:span 12}.family2,.family3{grid-column:span 6}
+  .thumbs{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:10px}
+  .thumbnail{height:142px}
+  .heading,.questionHead{margin:22px 0 18px}
+  .heading{flex-wrap:wrap}
+  .foldrow{gap:9px}
+  .progress{min-width:25vw}
+  .study{padding:16px}
+  .step{gap:4px}
+  .option{height:198px}
+}
+@media(max-width:680px){
+  .shell{width:calc(100% - 28px)}
+  header{padding:14px 0}
+  .logo{font-size:18px;gap:7px}
+  .brand small{font-size:8px}
+  .logo svg{width:31px;height:35px}
+  .btn.plain{font-size:14px;padding:9px 12px}
+  #steps{gap:2px;padding:4px;border-radius:15px}
+  .step{min-width:0;text-align:center;flex-direction:column;padding:7px 1px;font-size:13px;gap:5px;justify-content:flex-start;text-wrap:balance}
+  .stepNo{width:21px;height:21px;font-size:13px}
+  .stepNo .ico{width:16px}
+  .heading{gap:12px}
+  .heading p{font-size:14px}
+  .heading>.btn{width:100%}
+  .questionHead{gap:8px}
+  .questionHead h1{font-size:23px}
+  .progress{font-size:13px;min-width:29vw}
+  .track{gap:2px}
+  .overline{font-size:13px}
+  .study{display:flex;flex-direction:column;gap:14px;padding:13px;border-radius:18px}
+  .board{padding:10px;order:1}
+  aside{display:contents}
+  aside>.overline{display:none}
+  aside h2{order:0}
+  aside h2+.quiet{order:0;margin:0;font-size:14px}
+  aside>*{order:2}
+  .pairkey{gap:5px}
+  .pairkey span:not(.quiet){padding:5px;font-size:14px}
+  .pairkey i{width:18px;height:18px;font-size:9px}
+  .tapzone{min-height:235px}
+  .squaregrid{width:min(100%,calc(74px * var(--w)),calc(265px * var(--w) / var(--h)))}
+  .square small{font-size:10px}
+  .square.anchor{border-width:2px;box-shadow:inset 0 0 0 1.5px #ffffffbb}
+  #paper,.flatlarge{height:225px}
+  .foldrow .btn{min-width:86px;padding-inline:9px;gap:4px;font-size:14px}
+  .foldrow{margin-top:8px}
+  .thumbnail{height:clamp(101px,29vw,136px);padding:24px 7px 8px;border-radius:13px}
+  .thumbnail .index{top:7px;left:9px;font-size:12px}
+  .thumbnail>.ico{right:6px;top:6px}
+  .families,.thumbs{gap:9px 6px}
+  .family h3{margin:4px 0 6px;font-size:15px}
+  .exam{padding:16px 12px;border-radius:18px}
+  .options{margin-top:20px;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .options.trio{gap:6px}
+  .option{height:clamp(148px,41vw,206px);padding:33px 9px 28px;border-radius:13px}
+  .trio .option{height:clamp(134px,36vw,185px);padding-inline:5px}
+  .opt{left:7px;top:6px;font-size:13px;width:24px;height:24px}
+  .judgment{font-size:12px;gap:1px;bottom:5px;white-space:nowrap}
+  .trio .judgment .ico{display:none}
+  .judgment .ico{width:14px}
+  .response,.exam .callout{margin-top:17px}
+  .response{flex-direction:column;align-items:stretch}
+  .callout{padding:13px}
+  .results{gap:13px}
+  .results .btn{width:100%}
+}
+@media(max-width:370px){
+  .step{font-size:12px}
+  .trio .judgment{font-size:11px}
+  .square small{font-size:9px}
+  .option{padding-inline:4px}
+  .trio .option{height:135px}
+  .icon{height:15px;width:15px}
+  .judgment .ico{display:none}
+  .foldrow .btn .ico{display:none}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@page{size:A4 portrait;margin:12mm}
+@media print{
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body,:root{background:white!important;color:#182f33;font-size:11pt}
+  .shell{display:none}
+  #forPrint{display:block}
+  #forPrint h1{font-size:22pt}
+  .families{margin-top:6mm;gap:4mm}
+  .thumbs{gap:3mm;grid-template-columns:repeat(3,1fr)}
+  .family1{grid-column:span 12}.family2,.family3{grid-column:span 6}
+  .thumbnail{height:31mm;break-inside:avoid;padding:3mm 4mm 2mm;border-radius:3mm}
+  .thumbnail .index{font-size:10pt;top:2mm;left:3mm}
+  .thumbnail .tiny{max-height:none}
+  .family h3{margin:0 0 1.5mm;font-size:12pt}
+  .printRules{margin-top:5mm}
+  .printRules h2{font-size:13pt;margin-top:3mm}
+  .printRules p{font-size:10pt;line-height:1.55;margin-top:1mm}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+  <header>
+    <button class="logo" type="button" data-do="home" aria-label="Cube nets guide">
+      <svg viewBox="0 0 44 46" fill="none" stroke="var(--fold-edge)" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true">
+        <path d="M22 2 41 12.5 22 23 3 12.5Z" fill="var(--pair2)"/>
+        <path d="M3 12.5 22 23V44L3 33.5Z" fill="var(--pair1)"/>
+        <path d="M22 23 41 12.5V33.5L22 44Z" fill="var(--pair3)"/>
+      </svg>
+      <span class="brand">Cube Nets<small>FOLD &amp; EXPLORE</small></span>
+    </button>
+    <div id="topActions"></div>
+  </header>
+  <nav id="steps" aria-label="Four practice levels"></nav>
+  <main id="lesson"></main>
+</div>
+<div id="forPrint"></div>
+<script>
+'use strict';
+const nets = [
+  'A/BCDE/F','A/BCDE/.F','A/BCDE/..F','A/BCDE/...F','.A/BCDE/.F','.A/BCDE/..F',
+  'AB/.CDE/.F','AB/.CDE/..F','AB/.CDE/...F','AB/.CD/..EF','ABC/..DEF'
+];
+const families = ['1 · 4 · 1','2 · 3 · 1','2 · 2 · 2','3 · 3'];
+const family=i=>i<6?0:i<9?1:i-7;
+const letters='ABCDEF';
+const signs=['●','▲','◆'];
+function layout(code,pose=0,names=letters) {
+  const a=[];
+  code.split('/').forEach((row,r)=>[...row].forEach((c,k)=>{
+    if(c==='.')return;
+    const id=letters.indexOf(c);
+    let x=pose>=4?-k:k,y=r;
+    for(let i=0;i<(pose%4);i++) [x,y]=[-y,x];
+    a[id]={x,y,id,label:names[id]};
+  }));
+  const left=Math.min(...a.map(f=>f.x)),top=Math.min(...a.map(f=>f.y));
+  return a.map(f=>({...f,x:f.x-left,y:f.y-top}));
+}
+function sizeOf(a){return [1+Math.max(...a.map(f=>f.x)),1+Math.max(...a.map(f=>f.y))]}
+function netPairs(cells){
+  const axis=[[1,2,3]], queue=[0], pairs=[];
+  for(const i of queue){
+    const [u,v,n]=axis[i];
+    cells.forEach((b,j)=>{
+      const dx=b.x-cells[i].x,dy=b.y-cells[i].y;
+      if(Math.abs(dx)+Math.abs(dy)!==1||axis[j])return;
+      axis[j]=dx?[-dx*n,v,dx*u]:[u,-dy*n,dy*v];
+      queue.push(j);
+    });
+  }
+  axis.forEach((a,i)=>axis.forEach((b,j)=>{if(j>i&&a[2]===-b[2])pairs.push([i,j])}));
+  return pairs;
+}
+function pathRule(cells,a,b){
+  const f=cells[a],g=cells[b], dx=g.x-f.x,dy=g.y-f.y;
+  const at=(x,y)=>cells.find(t=>t.x===x&&t.y===y);
+  if((!dx||!dy)&&Math.abs(dx+dy)===2){
+    const m=at(f.x+dx/2,f.y+dy/2);
+    if(m)return {kind:0,ids:[a,m.id,b]};
+  }
+  if(Math.abs(dx*dy)===2){
+    const u=Math.abs(dx)===2?Math.sign(dx):0,v=Math.abs(dy)===2?Math.sign(dy):0;
+    const x=at(f.x+u,f.y+v),y=at(g.x-u,g.y-v);
+    if(x&&y)return {kind:1,ids:[a,x.id,y.id,b]};
+  }
+  return {kind:2,ids:[a,b]};
+}
+const patterns=[
+  {code:'ABCDE/..F',kind:0,mark:'ABCDE',dup:'AE'},
+  {code:'ABC/DEF',kind:1,mark:'ABDE'},
+  {code:'..F/ABC/D/E',kind:2,mark:'ABCDE',dup:'CE',base:'A'},
+  {code:'ABCDE/F',kind:0,mark:'ABCDE',dup:'AE'},
+  {code:'.A/.BC/DEF',kind:1,mark:'BCEF'},
+  {code:'ABCD/.E/.F',kind:2,mark:'BCDEF',dup:'DF',base:'B'},
+  {code:'ABCD/E..F',kind:3,mark:'EF',dup:'EF'},
+  {code:'ABCD/E.F',kind:3,mark:'EF',dup:'EF'},
+  {code:'ABCDE/.F',kind:0,mark:'ABCDE',dup:'AE'},
+  {code:'ABCD/.EF',kind:1,mark:'BCEF'},
+  {code:'ABC/..DE/..F',kind:2,mark:'ABCDF',dup:'AF',base:'C'}
+];
+
+// p = 0 for paper, 1 for the solid. For a pointer drag subtract dx/100 from yaw and dy/100 from pitch.
+function cubeFoldSVG(cells,p=0,yaw=0,pitch=0,w=440,h=290){
+  const add=(a,b,s=1)=>a.map((v,k)=>v+s*b[k]), mul=(a,s)=>a.map(v=>s*v);
+  const clamp=(v,l,r)=>Math.min(r,Math.max(l,v));
+  const adjacent=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y)===1;
+  if(w<=26||h<=26||!cells.length)return '';
+  p=clamp(p,0,1);
+  const cost=cells.map(a=>cells.reduce((s,b)=>s+(a.x-b.x)**2+(a.y-b.y)**2,0));
+  const base=cells[cost.indexOf(Math.min(...cost))];
+  // Propagate each local frame across a hinge. m is the face centre and n points into the cube.
+  const co=Math.cos(p*Math.PI/2),si=Math.sin(p*Math.PI/2);
+  const faces=[{cell:base,m:[0,0,0],u:[1,0,0],v:[0,1,0],n:[0,0,1]}];
+  for(const f of faces)for(const cell of cells){
+    if(!adjacent(cell,f.cell)||faces.some(g=>g.cell===cell))continue;
+    const dx=cell.x-f.cell.x,sign=dx||cell.y-f.cell.y,axis=dx?f.u:f.v;
+    const next=add(mul(axis,co),f.n,sign*si);
+    faces.push({cell,m:add(f.m,add(axis,next),sign/2),
+      u:dx?next:f.u,v:dx?f.v:next,n:add(mul(f.n,co),axis,-sign*si)});
+  }
+  // Look through the open end of a strip or staircase so both walls remain visible.
+  let az=-.68,el=-.48;
+  if(cells.length<6){
+    const neighbors=cells.filter(c=>adjacent(c,base));
+    const middle=neighbors.find(c=>cells.some(d=>d!==base&&adjacent(c,d)));
+    const horizontal=neighbors.find(c=>c!==middle).x!==base.x;
+    const vx=horizontal?.4:.68*(middle?base.x-middle.x:-1);
+    const vy=horizontal?.68*(middle?base.y-middle.y:-1):-.4;
+    az=Math.atan2(vx,Math.sqrt(1-vx*vx-vy*vy));
+    el=Math.asin(vy);
+  }
+  const t=Math.min(p*1.7,1), blend=t*t*(3-2*t);
+  const a=(az+yaw)*blend,b=clamp(el+pitch,-1.54,1.54)*blend;
+  const ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b);
+  function project([x,y,z]){
+    const d=x*sa+z*ca;
+    return [x*ca-z*sa,y*cb-d*sb,y*sb+d*cb];
+  }
+  for(const f of faces){
+    f.corners=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([x,y])=>project(add(add(f.m,f.u,x/2),f.v,y/2)));
+    f.mid=project(f.m);
+    f.normal=project(f.n);
+  }
+  const all=faces.flatMap(f=>f.corners);
+  const bounds=i=>{const vs=all.map(pt=>pt[i]);return [Math.min(...vs),Math.max(...vs)]};
+  const [x0,x1]=bounds(0),[y0,y1]=bounds(1);
+  const scale=Math.min((w-26)/(x1-x0),(h-26)/(y1-y0));
+  const screen=([x,y])=>[w/2+(x-(x0+x1)/2)*scale,h/2+(y-(y0+y1)/2)*scale];
+  // Compare depth only where the two projected squares overlap.
+  function overlap(poly,f){
+    for(let i=0;i<4&&poly.length;i++){
+      const [x,y]=f.corners[i],[u,v]=f.corners[(i+1)%4];
+      const side=q=>((u-x)*(q[1]-y)-(v-y)*(q[0]-x))*Math.sign(f.normal[2]);
+      const clipped=[];
+      let prev=poly[poly.length-1],s=side(prev);
+      for(const q of poly){
+        const d=side(q);
+        if((s<0)!==(d<0))clipped.push(add(prev,add(q,prev,-1),s/(s-d)));
+        if(d>=0)clipped.push(q);
+        prev=q;s=d;
+      }
+      poly=clipped;
+    }
+    return poly;
+  }
+  const waiting=faces.filter(f=>Math.abs(f.normal[2])>1e-6).sort((f,g)=>f.mid[2]-g.mid[2]);
+  const layers=[];
+  for(const f of waiting)f.behind=waiting.filter(g=>{
+    if(f===g)return false;
+    const pts=overlap(g.corners,f),[nx,ny,nz]=f.normal;
+    return pts.some(([x,y,z])=>((f.mid[0]-x)*nx+(f.mid[1]-y)*ny)/nz+f.mid[2]-z>1e-6);
+  });
+  while(waiting.length){
+    const i=waiting.findIndex(f=>!f.behind.some(g=>waiting.includes(g)));
+    layers.push(waiting.splice(Math.max(0,i),1)[0]);
+  }
+  const esc=s=>String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+  const ans=[];
+  for(const [idx,f] of layers.entries()){
+    const points=f.corners.map(q=>screen(q).map(n=>n.toFixed(2)).join(',')).join(' ');
+    ans.push('<polygon points="'+points+'" fill="'+esc(f.cell.fill)+'" stroke="var(--fold-edge)" stroke-width="1.6" stroke-linejoin="round"/>');
+    const size=Math.min(24,scale*.36,scale*Math.abs(f.normal[2])*.64);
+    if(size<11||!f.cell.label)continue;
+    const [x,y]=screen(f.mid),r=size*.5/scale;
+    const box=[[-r,-r],[r,-r],[r,r],[-r,r]].map(([u,v])=>[u+f.mid[0],v+f.mid[1]]);
+    if(layers.slice(idx+1).some(g=>overlap(box,g).length))continue;
+    ans.push('<text x="'+x.toFixed(2)+'" y="'+y.toFixed(2)+'" fill="'+esc(f.cell.ink)+'" text-anchor="middle" dominant-baseline="central" font-weight="600" font-size="'+size.toFixed(1)+'">'+esc(f.cell.label)+'</text>');
+  }
+  return ans.join('');
+}
+
+const topics=['Opposites','All 11 nets','Spot mistakes','Mixed quiz'];
+const totals=[6,11,3,12];
+const intro=['Three in a row','A four-square staircase'];
+const badTitles=['Five in a row','A 2 × 2 block','Two squares overlap','Two lids on the same side'];
+const facts=[
+  'Think of the middle square as the floor. Fold up both ends. They become walls facing each other.',
+  'Trace three moves, like → ↓ →. Turn twice. The first and last moves go the same way. The two ends fold to opposite faces.',
+  'Four squares wrap around the cube. A fifth square in the same line lands on top of the first.',
+  'Four squares meet at the centre of the block. Only three faces can meet at a corner of a cube.',
+  'Count three squares across and three down from the same corner. Both end squares fold opposite that corner square, so they overlap.',
+  'Both flaps cover the same opening. The other end stays open.'
+];
+const byId=id=>document.getElementById(id), app=byId('lesson');
+const num=n=>String(n).padStart(2,'0');
+const C='ABCDEFGH';
+const icons={
+  next:'M4 12h16m-7-7 7 7-7 7',back:'M20 12H4m7-7-7 7 7 7',open:'M7 17 17 7M7 7h10v10',
+  atlas:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+  print:'M6 8V3h12v5M6 17H3V9h18v8h-3M6 14h12v7H6zm11-3h1',
+  ok:'m4 12 5 5L20 6',again:'M3 11a9 9 0 1 1 3 8M3 4v7h7',
+  hint:'M9 18c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9zM10 21h4',
+  cube:'m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10',
+  cross:'m6 6 12 12M18 6 6 18',chev:'m9 5 7 7-7 7'
+};
+function icon(id){return `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${icons[id]}"/></svg>`}
+function btn(text,action,cl='',attr=''){return `<button type="button" class="btn ${cl}" data-do="${action}" ${attr}>${text}</button>`}
+const seed=()=>Math.floor(Math.random()*2000000000)+1;
+function random(s){
+  let v=s>>>0;
+  return n=>{v=(Math.imul(v,1664525)+1013904223)>>>0;return Math.floor((v/4294967296)*n)}
+}
+function mix(arr,r){
+  const out=[...arr];
+  for(let i=out.length-1;i>0;i--){let j=r(i+1);[out[j],out[i]]=[out[i],out[j]]}
+  return out;
+}
+function resetQuestion(t){Object.assign(t,{hit:0,misses:[],hint:false,note:'',selected:-1})}
+function makeTrack(k,pass=null,review=null){
+  const ids=review||Array.from({length:totals[k]},(_,i)=>i);
+  const t={sid:pass||seed(),ids,pos:0,flaws:[],finished:[],review:!!review};
+  resetQuestion(t);return t;
+}
+const storeKey='folding-lab-cn-v3';
+function empty(){return {version:3,view:'atlas',level:0,detail:0,tracks:topics.map((_,i)=>makeTrack(i))}}
+function restore(){
+  try {
+    const s=JSON.parse(localStorage.getItem(storeKey));
+    if(s?.version===3&&s.tracks?.length===4)return s;
+  }catch{}
+  return empty();
+}
+let state=restore(),q=null,anim=0,flash=null;
+function save(){try{localStorage.setItem(storeKey,JSON.stringify(state))}catch{}}
+const track=()=>state.tracks[state.level];
+const current=()=>track().ids[track().pos];
+const finished=()=>track().finished.includes(current());
+function color(k){return `var(--pair${k+1})`}
+function tiny(cells,palette='pairs',bad=null,marker=true){
+  const [w,h]=sizeOf(cells);
+  const pairs=palette==='pairs'?netPairs(cells):[];
+  const desc=cells.map(c=>`${c.label} in row ${c.y+1}, column ${c.x+1}`).join('. ');
+  const alt=pairs.map(([a,b])=>cells[a].label+' is opposite '+cells[b].label).join('. ');
+  return `<svg class="tiny" role="img" aria-label="${desc}${alt?'. '+alt:''}" viewBox="-1.5 -1.5 ${w*30+3} ${h*30+3}">`+cells.map(c=>{
+    const pi=pairs.findIndex(p=>p.includes(c.id)), flag=bad?.mark.includes(letters[c.id]);
+    const fill=flag?'var(--warn-bg)':pi>=0?color(pi):'var(--tile)';
+    const style=flag?'var(--warn)':'var(--fold-edge)';
+    const txt=flag||palette==='marked'?c.label:pi>=0&&marker?signs[pi]:'';
+    return `<g transform="translate(${30*c.x} ${30*c.y})"><rect x=".3" y=".3" width="29.4" height="29.4" rx="2.2" stroke="${style}" stroke-width="1.3" fill="${fill}"/>${txt?`<text x="15" y="15.6" dominant-baseline="central" text-anchor="middle" font-size="${palette==='pairs'?10:14}" font-weight="700" fill="${flag?'var(--warn)':'var(--ink)'}">${txt}</text>`:''}</g>`;
+  }).join('')+'</svg>';
+}
+function atlasBody(print=false){
+  return `<div class="families">${[[0,1,2,3,4,5],[6,7,8],[9],[10]].map((list,j)=>`<section class="family family${j}"><h3><span>${families[j]}</span><small>${list.length} ${list.length===1?'net':'nets'}</small></h3><div class="thumbs">${list.map(i=>{
+    const faces=layout(nets[i]);
+    const body=`<span class="index">${num(i+1)}</span>${tiny(faces)}${print?'':icon('open')}`;
+    return print?`<div class="thumbnail">${body}</div>`:btn(body,'net-'+i,'thumbnail',`aria-label="See how net ${i+1} folds"`);
+  }).join('')}</div></section>`).join('')}</div>`;
+}
+function atlas(){
+  return `<div class="heading"><div><span class="overline">Grouped by squares per row</span><h1>The 11 cube nets</h1><p>Opposite faces have the same colour and symbol. Pick a net to see it fold.</p></div>${btn((state.tracks[0].finished.length?'Back to level 1':'Start level 1')+icon('next'),'level-0','primary')}</div>${atlasBody()}<footer>Turning or flipping a net does not make a new net.</footer>`;
+}
+function pairLegend(cells,pairs){
+  const all=netPairs(cells);
+  return `<div class="pairkey">${pairs.map(([a,b])=>{const j=all.findIndex(p=>p.includes(a));return `<span style="--key:${color(j)}"><i>${signs[j]}</i>${cells[a].label} ↔ ${cells[b].label}</span>`}).join('')}</div>`;
+}
+function orderPairs(cells,pairs,r){
+  return mix(pairs,r).map(p=>r(2)?[...p].reverse():p).sort(([a,b],[c,d])=>pathRule(cells,a,b).kind-pathRule(cells,c,d).kind);
+}
+function ask(k,t,id){
+  const r=random(t.sid+Math.imul(id+1,139831));
+  function valid(i,pose=0,names=letters){return {cells:layout(nets[i],pose,names),i}}
+  function wrong(index,pose){const bad=patterns[index];return {bad,cells:layout(bad.code,pose)}}
+  const shuffled=()=>mix([...letters],r).join('');
+  function match(obj,pairs,kind=null){
+    return {...obj,type:'pair',pairs,kind,links:netPairs(obj.cells)};
+  }
+  if(k===0){
+    const rules=[
+      ['ABC',0,[0,2]],['ABC',1,[2,0]],[nets[5],0,[1,3]],
+      ['AB/.CD',0,[0,3]],['AB/.CD',5,[3,0]],[nets[9],4,[1,4]]
+    ];
+    const [code,pose,pair]=rules[id];
+    const cells=layout(code,pose,id===0||id===3?letters:shuffled());
+    return match({cells},[pair],id<3?0:1);
+  }
+  if(k===1){
+    const obj=valid(id,0,shuffled());
+    return match(obj,orderPairs(obj.cells,netPairs(obj.cells),r));
+  }
+  if(k===2){
+    const seen=[[0,4,10],[1,7,9],[2,8,3]][id];
+    const choices=mix([wrong(seen[0],0),valid(seen[1]),valid(seen[2],id===2?1:0)],r);
+    return {type:'multi',kind:id,choices,answer:choices.findIndex(a=>a.bad)};
+  }
+  const R=random(t.sid);
+  const order=mix(['p','m','y','m','n','p','m','y','p','n','p','m'],R);
+  const bads=mix([3,4,5,6,8,9,10,7,2,0,1],R);
+  const badTypes=mix([bads.find(x=>patterns[x].kind===0),bads.find(x=>patterns[x].kind===1),bads.find(x=>patterns[x].kind===2),bads.find(x=>patterns[x].kind===3)],R);
+  const more=bads.filter(x=>!badTypes.includes(x));
+  const err=[...badTypes,...more];
+  const type=order[id],n=order.slice(0,id).filter(x=>x==='n'||x==='m').length;
+  const good=mix(nets.map((x,i)=>i),r);
+  if(type==='p'){
+    const obj=valid(good[0],r(8),shuffled());
+    const direct=orderPairs(obj.cells,netPairs(obj.cells),r).filter(([a,b])=>pathRule(obj.cells,a,b).kind<2);
+    return match(obj,[direct[r(direct.length)]]);
+  }
+  if(type==='m'){
+    const choices=mix([wrong(err[n],r(8)),...good.slice(0,3).map(i=>valid(i,r(8)))],r);
+    return {type:'multi',choices,answer:choices.findIndex(a=>a.bad)};
+  }
+  const obj=type==='y'?valid(good[0],r(8),shuffled()):wrong(err[n],r(8));
+  return {...obj,type:'binary',answer:obj.bad?0:1};
+}
+function explainBad(obj){
+  const b=obj.bad;
+  const duo=b.dup?b.dup.split('').join(' and '):'';
+  if(b.kind===0)return 'The first four squares wrap around the cube. The two ends, '+duo+', land on top of each other.';
+  if(b.kind===1)return 'The four red squares meet at one point. Only three faces can meet at a corner of a cube.';
+  if(b.kind===2)return duo+' both fold opposite '+b.base+'. They overlap because each face has only one opposite.';
+  return duo+' cover the same opening. The other end stays open.';
+}
+function explainPair(cells,[a,b]){
+  const {kind,ids}=pathRule(cells,a,b);
+  const seq=ids.map(i=>cells[i].label).join(' → ');
+  return kind===0?seq+' forms a straight line. The two ends are opposite.':kind===1?seq+' forms a staircase. The first and last squares are opposite.':'Two pairs are matched. The last two squares, '+cells[a].label+' and '+cells[b].label+', are opposite.';
+}
+function helpPair(obj,pair){
+  const rule=pathRule(obj.cells,...pair);
+  if(rule.kind===2)return 'Ignore the four squares you already matched. Which two are left?';
+  const path=rule.ids.map(i=>obj.cells[i]);
+  const arrows=path.slice(1).map((b,i)=>b.x>path[i].x?'→':b.x<path[i].x?'←':b.y>path[i].y?'↓':'↑').join(' ');
+  return 'Start at '+path[0].label+'. Follow the arrows '+arrows+'. Where do you land?';
+}
+function foldArea(cells,pairs){
+  return `<div class="vizwrap"><svg id="paper" aria-label="Folding model. Drag to turn it after folding." role="img"></svg>
+    <div class="foldrow">${btn(icon('cube')+'Fold','fold','light','id="foldBtn"')}<label for="angle" class="foldslider"><span>Progress <b id="amount">0%</b></span><input id="angle" type="range" min="0" max="100" value="0" aria-label="How far the net is folded"></label></div></div>`;
+}
+let resize=null, motion=null;
+function startFolding(data){
+  const pic=byId('paper');if(!pic)return;
+  const {cells}=data;
+  const pairs=data.links||netPairs(cells);
+  const colored=cells.map(f=>{
+    const index=pairs.findIndex(p=>p.includes(f.id));
+    return {...f,fill:index<0?'var(--tile)':color(index),ink:'var(--ink)'};
+  });
+  const slider=byId('angle'),label=byId('amount'),b=byId('foldBtn');
+  let p=0,yaw=0,pitch=0,drag=null,target=1;
+  function draw(){
+    const w=pic.clientWidth,h=pic.clientHeight;
+    if(w<1||h<1)return;
+    pic.setAttribute('viewBox','0 0 '+w+' '+h);
+    pic.innerHTML=cubeFoldSVG(colored,p,yaw,pitch,w,h);
+    pic.classList.toggle('movable',p>0);
+    slider.value=Math.round(100*p);label.textContent=slider.value+'%';
+    const text=anim?'Pause':p===0?'Fold':p===1?'Unfold':'Resume';
+    if(b.textContent!==text)b.innerHTML=icon('cube')+text;
+  }
+  function stop(){cancelAnimationFrame(anim);anim=0}
+  motion=()=>{
+    if(anim){stop();draw();return}
+    if(p===0)target=1;
+    if(p===1)target=0;
+    const t0=performance.now(),p0=p,len=Math.max(1,Math.abs(target-p)*1550);
+    function tick(now){
+      const t=Math.max(0,Math.min(1,(now-t0)/len));
+      p=p0+(target-p0)*t*t*(3-2*t);
+      if(t===1){p=target;anim=0;if(!p){yaw=0;pitch=0}}else anim=requestAnimationFrame(tick);
+      draw();
+    }
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches)tick(t0+len+1);
+    else anim=requestAnimationFrame(tick);
+  };
+  slider.oninput=()=>{stop();p=+slider.value/100;target=p===1?0:1;if(!p)yaw=pitch=0;draw()};
+  pic.onpointerdown=e=>{if(!p||e.button!==0||drag)return;stop();draw();drag={x:e.clientX,y:e.clientY,yaw,pitch};pic.setPointerCapture(e.pointerId)};
+  pic.onpointermove=e=>{if(drag){yaw=drag.yaw-(e.clientX-drag.x)/100;pitch=Math.max(-2.1,Math.min(2.1,drag.pitch-(e.clientY-drag.y)/100));draw()}};
+  pic.onlostpointercapture=()=>{drag=null};
+  resize=new ResizeObserver(draw);resize.observe(pic);draw();
+}
+function detail(){
+  const i=state.detail,cells=layout(nets[i]),pairs=netPairs(cells);
+  q={cells,links:pairs};
+  return `<div class="heading"><div>${btn(icon('back')+'All 11 nets','home','bare')}<h1>Net ${i+1}</h1></div><div class="row">${btn('Previous','net-'+(i+10)%11)}${btn('Next'+icon('next'),'net-'+(i+1)%11)}</div></div>
+    <div class="study"><section class="board">${foldArea(cells,pairs)}</section><aside>
+    <div class="overline">Squares per row · ${families[family(i)]}</div><h2>Three pairs of opposite faces</h2>${pairLegend(cells,pairs)}
+    <div class="pairlist">${[...pairs].sort(([a,b],[c,d])=>pathRule(cells,a,b).kind-pathRule(cells,c,d).kind).map(p=>`<p>${explainPair(cells,p)}</p>`).join('')}</div>
+    <p class="quiet">Fold the net, then drag the cube to turn it.</p>
+    ${btn('Try this net'+icon('next'),'practice-'+i,'primary full')}</aside></div>`;
+}
+function counter(t){
+  return `<div class="track">${t.ids.map((id,i)=>`<span class="${t.finished.includes(id)?'complete':i===t.pos?'current':''}"></span>`).join('')}</div>`;
+}
+function chooseCells(obj,t){
+  const [w,h]=sizeOf(obj.cells), [a,b]=obj.pairs[t.hit];
+  const pi=obj.links.findIndex(p=>p.includes(a));
+  const path=t.hint?pathRule(obj.cells,a,b).ids:[];
+  const board=obj.cells.map(f=>{
+    const used=obj.pairs.slice(0,t.hit).find(p=>p.includes(f.id)),anchor=f.id===a;
+    const col=obj.links.findIndex(p=>p.includes(f.id));
+    const missed=t.misses.includes(f.id);
+    const classes='square '+(anchor?'anchor':used?'solved':missed?'missed':path.includes(f.id)?'traced':'free');
+    const tone=anchor?color(pi):used?color(col):'var(--tile)';
+    const aria=anchor?'Starred square '+f.label:used?f.label+' is matched':missed?f.label+' is next to the starred square':'Choose '+f.label;
+    return btn(`<span>${f.label}</span>${used?`<small>${signs[col]}</small>`:anchor?'<small>★</small>':missed?'<small>×</small>':''}`,'pick-'+f.id,classes,`style="--tilefill:${tone};grid-row:${f.y+1};grid-column:${f.x+1}" aria-label="${aria}" ${anchor||used||missed?'disabled':''}`);
+  }).join('');
+  return `<div class="tapzone"><div class="squaregrid" style="--w:${w};--h:${h}">${board}</div></div>`;
+}
+function actions(t){
+  const label=t.finished.length===t.ids.length?'See results':state.level===1?'Next net':'Next question';
+  return btn(label+icon('next'),'next','primary full');
+}
+function pairExercise(obj,t){
+  const done=finished(),k=state.level;
+  const pair=obj.pairs[Math.min(t.hit,obj.pairs.length-1)];
+  const [a]=pair, cell=obj.cells[a], rule=k===0?obj.kind:null;
+  const prompt=done?(k===1?'You found all three pairs!':'You found the opposite face!'):`Which square is opposite ${cell.label}?`;
+  const board=done?foldArea(obj.cells,obj.links):chooseCells(obj,t);
+  let right='';
+  if(!done){
+    if(k===0)right+=`<div class="callout"><strong>${intro[rule]}</strong><p>${facts[rule]}</p></div>`;
+    if(k===1){
+      const paired=obj.pairs.slice(0,t.hit).map(([x,y])=>`<span style="--key:${color(obj.links.findIndex(p=>p.includes(x)))}"><i>${signs[obj.links.findIndex(p=>p.includes(x))]}</i>${obj.cells[x].label} ↔ ${obj.cells[y].label}</span>`).join('');
+      right+=`<div class="pairkey">${paired||'<span class="quiet">0 of 3 pairs matched</span>'}</div>`;
+      if(t.hit)right+=`<p class="success">${explainPair(obj.cells,obj.pairs[t.hit-1])}</p>`;
+    }
+    if(t.misses.length)right+=`<p class="err" role="status">${obj.cells[t.misses.at(-1)].label} and ${cell.label} share an edge when folded. Try again.</p>`;
+    if(t.hint)right+=`<div class="callout">${helpPair(obj,pair)}</div>`;
+    else right+=btn(icon('hint')+'Show a hint','hint','light');
+  }else{
+    right+=pairLegend(obj.cells,k===1?obj.links:obj.links.filter(p=>p.includes(a)));
+    right+=`<p class="success">${explainPair(obj.cells,pair)}</p>`;
+    if(k===1)right+=`<p class="quiet">Opposite faces never share an edge. Fold the net and drag the cube to check.</p>`;
+    right+=actions(t);
+  }
+  return `<div class="study"><section class="board">${board}</section>
+    <aside><span class="overline">${done?'Check your answer':k===1?'Pair '+(t.hit+1)+' of 3':k===0?'Rule '+(rule+1):'Opposite faces'}</span>
+    <h2 aria-live="polite">${prompt}</h2>${done?'':'<p class="quiet">Imagine folding the net. Tap the square that faces the star.</p>'}${right}</aside></div>`;
+}
+function multiExercise(obj,t){
+  const done=finished(),guide=state.level===2;
+  const correct=obj.choices[obj.answer],bad=correct.bad;
+  const cards=obj.choices.map((c,i)=>{
+    const answer=done&&i===obj.answer,wrong=done&&i===t.selected&&!answer;
+    const marker=answer?icon('ok')+' Cannot fold':wrong?icon('cross')+' Folds':done?'Folds':'';
+    return btn(`<span class="opt">${C[i]}</span>${tiny(c.cells,done?(answer?'marked':'pairs'):'none',answer?bad:null)}<span class="judgment">${marker}</span>`,'pick-'+i,'option '+(answer?'is-answer':wrong?'is-wrong':''),`${done?'disabled':''} aria-label="Option ${C[i]} ${done?(answer?'Cannot fold':'Folds'):''}"`);
+  }).join('');
+  let feedback='';
+  if(done){
+    const isRight=t.selected===obj.answer;
+    feedback=`<div class="response"><div aria-live="polite"><h3 class="${isRight?'success':'err'}">${isRight?'Correct!':'The answer is '+C[obj.answer]} · ${badTitles[bad.kind]}</h3><p>${explainBad(correct)}</p></div>${actions(t)}</div>`;
+  }else if(guide)feedback=`<div class="callout"><strong>${badTitles[obj.kind]}</strong><p>${facts[obj.kind+2]}</p></div>`;
+  return `<section class="exam"><h2>Which shape <span class="em">cannot</span> fold into a cube?</h2>
+    <div class="options ${guide?'trio':''}">${cards}</div>${feedback}</section>`;
+}
+function binaryExercise(obj,t){
+  const done=finished(),bad=obj.bad;
+  let board='',right='';
+  if(done&&!bad)board=foldArea(obj.cells,netPairs(obj.cells));
+  else board=`<div class="flatlarge">${tiny(obj.cells,done?'marked':'none',done?bad:null)}</div>`;
+  if(!done){
+    right='<p class="quiet">Look for squares that would overlap. Can all six fit on different faces?</p>'+btn('Yes, it can','pick-1','full')+btn('No, it cannot','pick-0','full');
+  }else{
+    right=`<h3 class="${t.selected===obj.answer?'success':'err'}" aria-live="polite">${t.selected===obj.answer?'Correct!':'Take another look'} · ${bad?'Cannot fold':'Folds'}</h3>`;
+    right+=bad?`<p>${explainBad(obj)}</p>`:pairLegend(obj.cells,netPairs(obj.cells))+'<p>All six squares fit. They form three pairs of opposite faces.</p>';
+    right+=actions(t);
+  }
+  return `<div class="study"><section class="board">${board}</section><aside><span class="overline">Yes or no</span><h2>Can this shape fold into a cube?</h2>${right}</aside></div>`;
+}
+function finishView(t){
+  const k=state.level,len=t.ids.length,score=len-t.flaws.length;
+  const unit=k===1?'net':'question';
+  const more=k<3?btn('Go to level '+(k+2)+icon('next'),'level-'+(k+1),'primary'):btn('Try 12 new questions'+icon('again'),'restart','primary');
+  return `<section class="results"><div class="seal">${icon('ok')}</div><div class="overline">Level ${k+1} · ${topics[k]}</div>
+    <h1>${t.review?'Review complete!':k===1?'You matched all 11 nets!':'Set complete!'}</h1>
+    <h2>${score} out of ${len} correct on your first try without hints</h2>
+    <p>${t.flaws.length?'You can retry '+t.flaws.length+' '+unit+(t.flaws.length===1?'':'s')+' where you used a hint or made a mistake.':k===2?'Any of these three patterns rules out a cube. If you see none of them, check where all six squares go.':'You got every '+unit+' right without a hint!'}</p>
+    <div class="row">${t.flaws.length?btn('Retry mistakes','retry','light'):''}${k<3?btn('Repeat level','restart'):''}${more}</div>
+    ${btn('Back to the guide','home','bare')}</section>`;
+}
+function lessonPage(){
+  const t=track(),k=state.level;
+  if(t.pos>=t.ids.length)return finishView(t);
+  q=ask(k,t,current());
+  const heading=k===0?'Find the opposite face':k===1?'Net '+(current()+1):k===2?'Three ways to spot a mistake':'Mixed quiz';
+  const sub=k===1?'Rows · '+families[family(current())]:k===0?(q.kind===0?'Three in a row':'Four-square staircase'):k===2?'Spot the pattern':'Try it on your own';
+  return `<div class="questionHead"><div><div class="overline">${t.review?'Review · ':''}${sub}</div><h1>${heading}</h1></div><div class="progress"><strong>${t.pos+1} of ${t.ids.length}</strong>${counter(t)}</div></div>
+    ${q.type==='pair'?pairExercise(q,t):q.type==='multi'?multiExercise(q,t):binaryExercise(q,t)}`;
+}
+function paint(jump=false){
+  cancelAnimationFrame(anim);anim=0;motion=null;resize?.disconnect();resize=null;
+  const active=state.view==='level';
+  byId('topActions').innerHTML=state.view==='atlas'?btn(icon('print')+'Print guide','print','plain'):btn(icon('atlas')+'Guide','home','plain');
+  byId('steps').innerHTML=topics.map((name,i)=>{
+    const t=state.tracks[i],done=t.pos>=t.ids.length;
+    return btn(`<span class="stepNo">${done?icon('ok'):i+1}</span><span>${name}</span>`,'level-'+i,'step '+(done?'passed':''),active&&state.level===i?'aria-current="step"':'');
+  }).join('');
+  q=null;
+  app.innerHTML=active?lessonPage():state.view==='detail'?detail():atlas();
+  if(byId('paper'))startFolding(q);
+  if(jump)window.scrollTo({top:0,behavior:'instant'});
+  save();
+}
+function markMistake(t){if(!t.flaws.includes(current()))t.flaws.push(current())}
+function respond(choice){
+  if(state.view!=='level'||finished())return;
+  const t=track();
+  if(q.type==='pair'){
+    const [a,b]=q.pairs[t.hit];
+    if(choice!==b){
+      markMistake(t);
+      if(!t.misses.includes(choice))t.misses.push(choice);
+      if(t.misses.length>=2)t.hint=true;
+      paint();return;
+    }
+    t.hit++;t.misses=[];t.hint=false;
+    if(t.hit<q.pairs.length){paint();return}
+  }else{
+    t.selected=choice;
+    if(choice!==q.answer)markMistake(t);
+  }
+  t.finished.push(current());paint();
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button[data-do]');if(!b||b.disabled)return;
+  const [action,s]=b.dataset.do.split('-'),n=+s,t=track(),k=state.level;
+  if(action==='print'){window.print();return}
+  if(action==='fold'){motion?.();return}
+  if(action==='home')state.view='atlas';
+  if(action==='level'){state.view='level';state.level=n}
+  if(action==='net'){state.view='detail';state.detail=n}
+  if(action==='practice'){
+    state.view='level';state.level=1;
+    let g=track();
+    g.pos=g.finished.length;
+    if(g.review||g.pos===g.ids.length){g=makeTrack(1);state.tracks[1]=g}
+      if(g.finished.includes(n)){
+        const at=g.ids.indexOf(n);
+        g.ids.splice(at,1);if(at<g.pos)g.pos--;
+      g.finished=g.finished.filter(i=>i!==n);g.flaws=g.flaws.filter(i=>i!==n);
+    }else g.ids.splice(g.ids.indexOf(n),1);
+    g.ids.splice(g.pos,0,n);resetQuestion(g);
+  }
+  if(action==='pick'){respond(n);return}
+  if(action==='hint'){markMistake(t);t.hint=true;paint();return}
+  if(action==='next'){t.pos++;resetQuestion(t)}
+  if(action==='retry')state.tracks[k]=makeTrack(k,t.sid,[...t.flaws]);
+  if(action==='restart')state.tracks[k]=makeTrack(k);
+  paint(true);
+});
+byId('forPrint').innerHTML='<h1>The 11 cube nets</h1><p>Opposite faces share a colour and a symbol. Turning or flipping a net does not make a new net.</p>'+atlasBody(true)+'<div class="printRules"><h2>Find opposite faces</h2><p>Look for three squares in a straight line or four in a staircase (→ ↓ →). The first and last squares fold to opposite faces.</p><h2>Spot a shape that cannot fold</h2><p>Rule it out if you see five in a line, a 2 × 2 block, or two squares that both fold opposite the same face. Otherwise, keep checking.</p></div>';
+try{paint()}catch(err){console.warn(err);state=empty();paint()}
+
+</script>
+</body>
+</html>
